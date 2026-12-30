@@ -1,0 +1,15 @@
+# Datasets grandes e compactados temporários
+*.csv
+*.zip
+
+# Jupyter / Colab / Python
+.ipynb_checkpoints/
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.env
+
+# Sistema operacional
+.DS_Store
+Thumbs.db
