@@ -178,6 +178,46 @@ Além de reproduzir integralmente o fluxo analítico e de *tool calling*, esta v
 
 ---
 
-## Capturas de Tela
+## Evidências de Execução
 
-A pasta [`images/`](images/README.md) está pronta para receber os prints da aplicação em execução (Painel de Vendas e Conversa com os Dados com o expander de auditoria aberto). Consulte [`images/README.md`](images/README.md) para os nomes sugeridos.
+As capturas abaixo comprovam o funcionamento completo do **Data Pilot** em ambiente local e validam a regra central do projeto (**o Python calcula, a IA apenas explica**), demonstrando consistência entre os indicadores do painel e as respostas do agente via *tool calling* no OpenRouter (`openrouter/free`).
+
+### 1. Painel de Vendas (`Painel de Vendas`)
+
+![Painel de Vendas do Data Pilot](images/painel-vendas.png)
+
+Visão executiva carregada a partir de `data/processed/sales_clean.csv` (**500 pedidos válidos**, período de **2025-01-01 a 2025-12-31**), com filtro dinâmico por categoria (`Todas` selecionado no print):
+
+- **Indicadores consolidados (pedidos concluídos):** Receita Total de **R$ 653.416,96**, **295** pedidos concluídos, Ticket Médio de **R$ 2.214,97**, **94** clientes únicos, Taxa de Cancelamento de **41,00%** (calculada sobre os 500 pedidos válidos) e **Receita Média por Cliente** de **R$ 6.951,24** *(nova métrica adicionada na evolução)*.
+- **Receita por Mês (Plotly):** série mensal de Jan/2025 a Dez/2025, com menor receita em Nov/2025 (**R$ 39.114,24**) e pico em Dez/2025 (**R$ 85.634,82**).
+- **Top 5 Cidades que Mais Vendem (Plotly):** *(novo gráfico adicionado na evolução)* ranking horizontal ordenado por receita — Porto Alegre (**R$ 74.048,64**), Salvador (**R$ 67.157,95**), Brasília (**R$ 62.762,63**), Rio de Janeiro (**R$ 60.964,74**) e Fortaleza (**R$ 60.066,19**).
+
+### 2. Conversa com os Dados — Ranking de Cidades (`get_top_cities`)
+
+![Chat do Data Pilot consultando as Top 5 cidades via tool calling](images/conversa-dados-cidades.png)
+
+Consulta em linguagem natural sobre o ranking de cidades que mais vendem. O agente acionou automaticamente a ferramenta **`get_top_cities`** com `{"limit": 5}` e apresentou a tabela com receita e quantidade de pedidos concluídos de cada cidade (Porto Alegre: 26 pedidos; Salvador: 28; Brasília: 23; Rio de Janeiro: 25; Fortaleza: 26). No painel expansível **"Ver ferramenta consultada e dados calculados"**, é possível auditar os parâmetros enviados e o retorno JSON bruto gerado pelo Python.
+
+### 3. Conversa com os Dados — Consulta por Período (`get_metrics_by_period`)
+
+![Chat do Data Pilot consultando métricas de dezembro de 2025](images/conversa-dados-periodo.png)
+
+Pergunta enviada ao modelo `openrouter/free`: *"qual foi a receita total e o ticket médio no mês de dezembro de 2025?"*. O agente identificou a intenção parametrizada *(nova ferramenta adicionada na evolução)* e executou **`get_metrics_by_period`** com `start_date: "2025-12-01"` e `end_date: "2025-12-31"`, retornando no JSON bruto:
+
+- **Receita total:** `R$ 85.634,82` (`85634.82`)
+- **Pedidos concluídos:** `32` (de `50` pedidos válidos; `18` cancelados)
+- **Ticket médio:** `R$ 2.676,09` (`2676.09`)
+- **Clientes únicos:** `30`
+- **Taxa de cancelamento:** `36,00%` (`36`)
+- **Receita média por cliente:** `R$ 2.854,49` (`2854.49`)
+
+### Conferência entre o Painel e o Chat
+
+| Métrica / Recorte | Painel de Vendas | Chat (JSON da ferramenta) | Ferramenta acionada |
+| :--- | :---: | :---: | :--- |
+| Porto Alegre (receita) | R$ 74.048,64 | `74048.64` | `get_top_cities` |
+| Salvador (receita) | R$ 67.157,95 | `67157.95` | `get_top_cities` |
+| Brasília (receita) | R$ 62.762,63 | `62762.63` | `get_top_cities` |
+| Rio de Janeiro (receita) | R$ 60.964,74 | `60964.74` | `get_top_cities` |
+| Fortaleza (receita) | R$ 60.066,19 | `60066.19` *(exibido na tabela)* | `get_top_cities` |
+| Receita de Dez/2025 | R$ 85.634,82 | `85634.82` | `get_metrics_by_period` |
